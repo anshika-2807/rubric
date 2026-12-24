@@ -30,7 +30,7 @@ Everything in this document exists to make that loop **work, look good, and be b
 | Purpose of next build | Pitch / demo | Needs polish and a clear story, not scale. Demo data allowed **if labelled**. |
 | Side to build first | Students | The company side only needs to *read* proof. A share link does that. |
 | Skills | Keep 2, then add Excel → Python → Marketing, **one at a time** | Each new skill starts with rubric research. No skill ships without its rubric. |
-| Stack | Next.js (React) + Supabase + Vercel | Well-known, free tiers, huge tutorials. Good for learning React. |
+| Stack | Next.js (React) + Supabase + Render | Well-known, free tiers, huge tutorials. Good for learning React. |
 
 ---
 
@@ -43,7 +43,7 @@ flowchart LR
     WS[Work surfaces<br/>chat · canvas · grid · code editor · doc]
   end
 
-  subgraph Vercel["Next.js server (Vercel)"]
+  subgraph Server["Next.js server (Render)"]
     API[API routes / server actions]
     ENG[Assessment engine<br/>skill packs · policy · evaluators]
     AI[AI gateway<br/>task → provider → model]
@@ -208,7 +208,7 @@ Then: build the pack → test → ship.
 
 | Phase | Weeks | Ships | Learning focus |
 |---|---|---|---|
-| **0. Foundations** | 1–2 | Next.js app, design-system tokens as CSS, Supabase auth + DB, deploy to Vercel | React basics, components, routing |
+| **0. Foundations** | 1–2 | Next.js app, design-system tokens as CSS, Supabase auth + DB, deploy to Render ✅ done | React basics, components, routing |
 | **1. Port the engine** | 3–4 | Engine as a library; Consultancy + Visual Layout running in the new app | Server vs client code, API routes |
 | **2. Profile & proof** | 5 | Public profile, share links, recruiter view, OG images | Databases, row-level security |
 | **3. Skill: Excel / data** | 6–7 | Research → rubric → spreadsheet surface → evaluator | State, file handling |
