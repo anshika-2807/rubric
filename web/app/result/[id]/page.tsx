@@ -17,8 +17,8 @@ export default function ResultPage({ params }: PageProps<"/result/[id]">) {
 }
 
 async function Result({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
   await connection(); // per-request data: never prerender (live DB, auth clock)
+  const { id } = await params;
   const row = await getStore().attempts.get(id);
   if (!row || row.status !== "complete") notFound();
 

@@ -19,8 +19,8 @@ export default function SharedResultPage({ params }: PageProps<"/s/[token]/r/[at
 }
 
 async function SharedResult({ params }: { params: Promise<{ token: string; attemptId: string }> }) {
-  const { token, attemptId } = await params;
   await connection();
+  const { token, attemptId } = await params;
   const ctx = await resolveShare(token, false);
   if (!ctx) notFound();
   const row = await getStore().attempts.get(attemptId);

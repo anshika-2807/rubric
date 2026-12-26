@@ -24,8 +24,8 @@ export default function SharePage({ params }: PageProps<"/s/[token]">) {
 }
 
 async function Share({ params }: { params: Promise<{ token: string }> }) {
-  const { token } = await params;
   await connection();
+  const { token } = await params;
   const ctx = await resolveShare(token, true);
   if (!ctx) notFound();
   const { profile, link } = ctx;

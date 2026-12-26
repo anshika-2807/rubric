@@ -36,6 +36,13 @@ function makeOpenAICompatibleProvider({ name, baseUrl, defaultModels }) {
 
       if (!res.ok) {
         const detail = await res.text().catch(() => '');
+        // Groq's strict JSON mode rejects a reply that isn't perfect JSON (400
+        // json_validate_failed). The prompt already asks for JSON and the router
+        // parses leniently, so retry once without strict mode instead of
+        // abandoning the provider.
+        if (json && res.status === 400 && detail.includes('json_validate_failed')) {
+          return this.call({ apiKey, model, system, messages, maxTokens, json: false, signal });
+        }
         throw providerError(name, res.status, detail);
       }
 

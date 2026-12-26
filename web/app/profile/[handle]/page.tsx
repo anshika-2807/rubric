@@ -17,8 +17,8 @@ export default function ProfilePage({ params }: PageProps<"/profile/[handle]">) 
 }
 
 async function Profile({ params }: { params: Promise<{ handle: string }> }) {
-  const { handle } = await params;
   await connection(); // per-request data: never prerender (live DB, auth clock)
+  const { handle } = await params;
   if (!supabaseConfigured) return <Shell handle={handle} name={handle} note="Demo profile · auth not configured" />;
 
   // "/profile/me" → your own profile.
