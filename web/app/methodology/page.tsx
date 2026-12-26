@@ -101,6 +101,21 @@ export default function Methodology() {
       </section>
 
       <section style={{ marginTop: 64 }}>
+        <h2 className="rb-display" style={{ fontSize: 36 }}>Live defence: telling a person from a chatbot</h2>
+        <p style={{ fontSize: 16, marginTop: 10, maxWidth: "68ch", lineHeight: 1.6 }}>
+          We tested our own assessments with an AI that saw only what a student sees. It produced work good enough to pass.
+          So the work alone can&apos;t prove who did it. On Python and Excel, after the final submission, you answer four timed questions
+          about your own work, one at a time, with no going back and pasting disabled. Python questions ask what your code returns
+          for new inputs (we run it and compare) and what you would change for a new rule.
+        </p>
+        <p style={{ fontSize: 16, marginTop: 10, maxWidth: "68ch", lineHeight: 1.6 }}>
+          The server measures the time. The browser reports leaving the page, paste attempts and text that wasn&apos;t typed. These
+          signals never fail anyone on their own: more than one of them withholds the <b>Verified</b> label, and recruiters see them.
+          It isn&apos;t cheat-proof. It makes relaying the work to a chatbot slow, visible and unlikely.
+        </p>
+      </section>
+
+      <section style={{ marginTop: 64 }}>
         <h2 className="rb-display" style={{ fontSize: 36 }}>The anchors we score against</h2>
         <p style={{ fontSize: 15, color: "var(--ink-muted)", marginTop: 8, maxWidth: "68ch" }}>
           The live rubrics, printed from the same code the evaluator loads. 0 = absent · 1 = present · 2 = present with distinction.

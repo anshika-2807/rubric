@@ -9,6 +9,7 @@ import { CONFIG } from '../config.js';
 import { callModel, extractJson } from '../ai/router.js';
 import { DATA_L2 } from './anchors.js';
 import { allVariants, isCorrect, DAYS_R1, DAYS_R2 } from './brief.js';
+import { answerFor, integrity, parseNumber } from '../live.js';
 
 const TOL = 0.02;   // reported figures within 2% of a variant count as that method
 
@@ -178,7 +179,21 @@ Return the JSON.`,
   }
 }
 
-async function evaluate(inst, s1, s2, writing, budget) {
+/** Live fact checks: answers judged against THEIR method (a candidate who kept duplicates should say 0). */
+function liveFacts(inst, live, method1) {
+  const rows = inst.round1.rows;
+  const dupTruth = method1?.dedup === false ? 0 : rows.filter((x) => x.dup).length;
+  const q2 = live.questions.find((q) => q.id === 'X2');
+  const daysTruth = new Set(rows.filter((x) => x.outlet === q2.outlet && !x.dup).map((x) => x.d)).size;
+  const a1 = parseNumber(answerFor(live, 'X1')), a2 = parseNumber(answerFor(live, 'X2'));
+  const ok1 = a1 !== null && Math.abs(a1 - dupTruth) <= 1, ok2 = a2 !== null && Math.abs(a2 - daysTruth) <= 1;
+  return { checks: [
+    { q: 'Duplicate rows removed', truth: dupTruth, said: a1, ok: ok1 },
+    { q: `Days with sales (${q2.outlet})`, truth: daysTruth, said: a2, ok: ok2 },
+  ], bothWrong: !ok1 && !ok2 };
+}
+
+async function evaluate(inst, s1, s2, writing, budget, live) {
   const c = scoreComputed(inst, s1, s2);
   const w = await scoreWriting(c.facts, writing, budget);
   const clamp = (x) => Math.max(0, Math.min(2, Number(x) || 0));
@@ -192,20 +207,25 @@ async function evaluate(inst, s1, s2, writing, budget) {
 
   const universalFails = [...c.fails];
   if (w.uf_d3?.triggered) universalFails.push({ id: 'UF-D3', evidence: w.uf_d3.evidence || [], note: w.uf_d3.note });
+  const m1 = matchVariant(allVariants(inst.round1.rows, inst.outlets, DAYS_R1), s1.reported).variant;
+  const facts = liveFacts(inst, live, m1);
+  if (facts.bothWrong) universalFails.push({ id: 'UF-D4', evidence: facts.checks.map((f) => `${f.q}: said ${f.said ?? '—'}, actual ${f.truth}`), note: 'Could not state basic facts about their own analysis in the live defence.' });
+  const live_ = integrity(live);
 
   const points = anchorScores.reduce((s, a) => s + a.score, 0);
   const maxPoints = DATA_L2.anchors.length * 2;
   const hasFail = universalFails.length > 0;
   const pass = points >= DATA_L2.passThreshold && !hasFail;
   const grading = CONFIG.mockMode ? 'heuristic' : w.grading;
-  const verified = pass && grading === 'model';
+  const verified = pass && grading === 'model' && live_.ok;
 
   const base = `${points}/${maxPoints}. Recommended ${c.facts.choice1 || 'no outlet'}; the data supports ${c.facts.truth}. Method shown by the figures: ${c.facts.method1}.`;
   const summary = grading === 'heuristic' ? base + ' The numbers were checked exactly; the writing was scored by heuristic (demo mode), so this is not a verified result.'
-    : grading === 'degraded' ? base + ' The writing could not be model-scored, so this result is provisional.' : base;
+    : grading === 'degraded' ? base + ' The writing could not be model-scored, so this result is provisional.'
+    : pass && !live_.ok ? base + ` Not confirmed: the live defence raised ${live_.flags.length} integrity flags.` : base;
 
   return {
-    anchorScores, universalFails, grading, summary,
+    anchorScores, universalFails, grading, summary, integrity: live_, liveFacts: facts.checks,
     points, maxPoints, pass, verified, hasFail, passThreshold: DATA_L2.passThreshold,
     metrics: {
       truth: c.facts.truth, method1: c.facts.method1, method2: c.facts.method2,

@@ -36,4 +36,20 @@ Their note: """${s2.memo || s1.memo}"""`,
   return FALLBACK;
 }
 
-export { defenceQuestions };
+/**
+ * The Excel live defence: two facts about their own analysis (answerable in
+ * seconds from their own workbook, checked against the data) and the two
+ * personalised questions, all timed.
+ */
+async function liveQuestions(inst, s1, s2, budget) {
+  const [p1, p2] = await defenceQuestions({ manager: inst.manager, s1, s2 }, budget);
+  const newbie = inst.by.newbie;
+  return [
+    { id: 'X1', kind: 'number', seconds: 60, prompt: 'How many duplicate rows did you remove from the FIRST file? (0 if you removed none.)' },
+    { id: 'X2', kind: 'number', seconds: 60, outlet: newbie, prompt: `In the FIRST file, on how many different days does ${newbie} have sales?` },
+    { id: 'X3', kind: 'text', seconds: 120, prompt: p1 },
+    { id: 'X4', kind: 'text', seconds: 120, prompt: p2 },
+  ];
+}
+
+export { defenceQuestions, liveQuestions };

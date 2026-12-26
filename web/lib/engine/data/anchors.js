@@ -21,9 +21,11 @@ const DATA_L2 = {
     { id: 'DA-5', source: 'model', text: 'Explicit cleaning decisions: states what was removed or adjusted and why, specifically enough that someone else could check or reverse it — and the claims match what the numbers show.' },
     { id: 'DA-6', source: 'model', text: 'Honest answer to the real question: answers the manager directly, states how confident it is, and names what the data cannot tell.' },
   ],
+  liveDefence: 'Four timed questions, one at a time, no going back; paste blocked. More than one integrity flag (late, left the page, paste attempt, text not typed) withholds Verified.',
   universalFails: [
     { id: 'UF-D1', source: 'computed', text: 'Untraceable headline: none of the reported figures can be found anywhere in the uploaded workbook.' },
     { id: 'UF-D2', source: 'computed', text: 'Change ignored: after new data arrives, the reported figures are identical to the first submission.' },
+    { id: 'UF-D4', source: 'computed', text: 'Can\'t explain own work: in the timed live defence, gets both basic facts about their own analysis wrong (duplicates removed, days of sales), with their workbook in front of them.' },
     { id: 'UF-D3', source: 'model', text: 'Unwarranted certainty or false claims: asserts a cleaning step or a certainty that the submitted numbers contradict.' },
   ],
 };

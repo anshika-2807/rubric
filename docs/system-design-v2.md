@@ -229,3 +229,15 @@ Skills come **one at a time**. Each starts with its research task. A skill that 
 | Q3 | Spreadsheet surface: in-browser grid or .xlsx upload? | Decide in Phase 3 research. |
 | Q4 | Voice defense? | Text first. Voice later. |
 | Q5 | Company dashboard | Out of scope for this build. |
+
+
+---
+
+## Decision log: live defence (Dec 2026)
+**Why.** Blind AI tests (see the skill research docs) showed a chatbot can produce work that passes Python and Excel. The work alone can't prove who did it.
+
+**What.** After the final submission on Python and Excel, the candidate answers 4 questions one at a time, each with a timer (60–120 s). There's no going back and paste is blocked (`lib/engine/live.js`, `components/assess/LiveDefence.tsx`, `/api/live/next`, `/api/live/answer`).
+- **Python:** 2 trace questions on random orders (checked by running THEIR code), "groups of 5+: what changes?", and "what bug does your test X catch?". Files are hidden.
+- **Excel:** duplicates removed and days of sales for one outlet (checked against the data, judged against their own method), plus 2 personalised questions. Their workbook is allowed.
+- **Integrity:** the server measures time, so late answers don't count. The browser reports leaving the page, paste attempts and text not typed. Signals never fail anyone on their own: **more than 1 flag withholds Verified** ("Passed, not confirmed"), and recruiters see the flags.
+- **Limits:** client signals can be forged by someone calling the API directly, and someone with a second device can still relay. This raises the effort; it doesn't make cheating impossible. Next options: proctoring via camera (heavy), or voice answers.

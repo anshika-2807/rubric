@@ -1,7 +1,8 @@
 // Round 1 or round 2 upload: the workbook + the figures + a note to the manager.
 import * as brief from "@/lib/engine/data/brief.js";
 import { readWorkbook, locate, MAX_BYTES } from "@/lib/engine/data/workbook.js";
-import { defenceQuestions } from "@/lib/engine/data/defence.js";
+import { liveQuestions } from "@/lib/engine/data/defence.js";
+import { createLive } from "@/lib/engine/live.js";
 import { currentUserId, fail, json, ownSession } from "@/lib/engine/api";
 
 export async function POST(req: Request) {
@@ -42,7 +43,7 @@ export async function POST(req: Request) {
     return json(200, { phase: "round2", change: brief.publicChange(inst) });
   }
   session.s2 = sub;
-  session.questions = await defenceQuestions({ manager: inst.manager, s1: session.s1, s2: sub }, session.budget);
+  session.live = createLive(await liveQuestions(inst, session.s1, sub, session.budget));
   session.phase = "defence";
-  return json(200, { phase: "defence", questions: session.questions });
+  return json(200, { phase: "defence", liveTotal: session.live.questions.length });
 }

@@ -4,6 +4,7 @@
 // round 2 adds a feature, then three defence questions.
 import { useEffect, useRef, useState } from "react";
 import { post } from "@/lib/api-client";
+import { LiveDefence } from "@/components/assess/LiveDefence";
 
 type Brief = { lead: { name: string; role: string }; files: Record<string, string>; bugReport: { from: string; text: string }; ask: string[] };
 type Change = { from: string; text: string; spec: string[] };
@@ -19,8 +20,7 @@ export function PythonSession({ title }: { title: string }) {
   const [tab, setTab] = useState<(typeof FILES)[number]>("festpass.py");
   const [results, setResults] = useState<{ loadError?: string; error?: string; results: TestResult[] } | null>(null);
   const [note, setNote] = useState("");
-  const [questions, setQuestions] = useState<string[]>([]);
-  const [answers, setAnswers] = useState<string[]>(["", "", ""]);
+  const [liveTotal, setLiveTotal] = useState(4);
   const [phase, setPhase] = useState<Phase>("loading");
   const [busy, setBusy] = useState<"" | "run" | "submit" | "finish">("");
   const [status, setStatus] = useState<{ text: string; error?: boolean }>({ text: "Setting up the codebase…" });
@@ -68,8 +68,8 @@ export function PythonSession({ title }: { title: string }) {
         setChange(d.change); setPhase("round2");
         setStatus({ text: "New requirement. Extend the same code — round 1 must keep working." });
       } else {
-        setQuestions(d.questions); setPhase("defence");
-        setStatus({ text: "Last step: three quick questions. The editor is now locked." });
+        setLiveTotal(d.liveTotal); setPhase("defence");
+        setStatus({ text: "Last step: the live defence. The editor is now locked." });
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) { setStatus({ text: (e as Error).message, error: true }); }
@@ -77,15 +77,18 @@ export function PythonSession({ title }: { title: string }) {
   }
 
   async function finish() {
-    if (!sessionId || busy) return;
-    if (answers.some((a) => a.trim().length < 1) || answers.slice(1).some((a) => a.trim().length < 10)) {
-      setStatus({ text: "Answer all three questions.", error: true }); return;
-    }
+    if (!sessionId) return;
     setBusy("finish"); setPhase("scoring"); setStatus({ text: "Running hidden tests and scoring… (up to a minute)" });
-    try {
-      const d = await post("/api/python/end", { sessionId, answers });
-      window.location.href = d.resultUrl;
-    } catch (e) { setPhase("defence"); setBusy(""); setStatus({ text: (e as Error).message, error: true }); }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const d = await post("/api/python/end", { sessionId });
+        window.location.href = d.resultUrl;
+        return;
+      } catch (e) {
+        if (attempt === 2) { setBusy(""); setStatus({ text: (e as Error).message + " Reload is safe: press Score again.", error: true }); }
+        else await new Promise((r) => setTimeout(r, 4000));
+      }
+    }
   }
 
   // Tab inserts four spaces instead of leaving the editor.
@@ -168,20 +171,11 @@ export function PythonSession({ title }: { title: string }) {
         </section>
       )}
 
-      {(phase === "defence" || phase === "scoring") && (
-        <section className="rb-panel" style={{ marginTop: 18 }}>
-          <span className="rb-label">{brief?.lead.name} has three questions</span>
-          {questions.map((q, i) => (
-            <label key={i} style={{ display: "block", marginTop: 16 }}>
-              <span style={{ fontWeight: 600, display: "block", marginBottom: 6, whiteSpace: "pre-wrap" }}>{q}</span>
-              <textarea className="rb-field" rows={i === 0 ? 1 : 3} maxLength={1200} value={answers[i]} disabled={phase === "scoring"}
-                onChange={(e) => setAnswers((a) => a.map((x, j) => (j === i ? e.target.value : x)))} />
-            </label>
-          ))}
-          <button className="rb-btn rb-btn-accent" style={{ marginTop: 18 }} onClick={finish} disabled={!!busy}>
-            {phase === "scoring" ? "Scoring…" : "Finish and see my result"}
-          </button>
-        </section>
+      {phase === "defence" && sessionId && (
+        <LiveDefence sessionId={sessionId} total={liveTotal} who={brief?.lead.name ?? "The lead"} onDone={finish} />
+      )}
+      {phase === "scoring" && !busy && (
+        <button className="rb-btn rb-btn-accent" style={{ marginTop: 18 }} onClick={finish}>Score</button>
       )}
     </div>
   );

@@ -201,7 +201,7 @@ const SKILLS = [
         'Download the sales export (CSV) and analyse it in your own spreadsheet tool. AI and Google are allowed.',
         'Upload your workbook (.xlsx), a figure for each outlet, your recommendation and a short note to the manager.',
         'New data and a correction arrive. Update your workbook and upload it again.',
-        'Answer two short questions about your own analysis.',
+        'Live defence: four timed questions about your own analysis, one at a time.',
       ],
       measures: [
         'Whether you inspect the data before trusting it',
@@ -213,7 +213,7 @@ const SKILLS = [
       evidenceStreams: [
         { name: 'Computed from your numbers', how: 'Your four figures are matched against every plausible method of computing them. That shows, by arithmetic, which data problems you handled.' },
         { name: 'Read from your workbook', how: 'We open the .xlsx and check whether your figures are formulas or typed-in values, whether raw data is kept, and formula length.' },
-        { name: 'Writing anchors', how: 'Your note and defence answers are scored against anchors, and checked against what your numbers actually show.' },
+        { name: 'Writing anchors + live defence', how: 'Your note is scored against anchors and checked against your numbers. A timed live defence asks basic facts about your own analysis.' },
       ],
       certifies: 'Trustworthy Analysis at Level 2, within the Analysis cluster of Excel & Data Analysis.',
       doesNotCertify: 'Excel as a whole. Not advanced modelling (DCF, macros, Power Query), statistics, dashboards, charting or speed.',
@@ -249,7 +249,7 @@ const SKILLS = [
         'Read a ~70-line Python module and its tests in the browser editor. AI and Google are allowed.',
         'Fix the reported bug and add a test that would have caught it. Run tests as often as you like.',
         'A new requirement arrives. Extend the same code and keep everything else working.',
-        'Answer three short questions, including what your own code returns for an order.',
+        'Live defence: four timed questions about your own code, one at a time, with your files hidden.',
       ],
       measures: [
         'Whether the bug is really fixed, not just the one case in the report',
@@ -261,7 +261,7 @@ const SKILLS = [
       evidenceStreams: [
         { name: 'Hidden tests', how: 'Your code runs against tests you never see, with different numbers from the bug report.' },
         { name: 'Mutation check', how: 'Your tests run against six deliberately broken versions of the code. Good tests fail on them.' },
-        { name: 'Trace + explanation', how: 'You predict your own code\'s output; we run it and compare. Your explanation is scored against an anchor.' },
+        { name: 'Live defence', how: 'Timed questions with your code hidden: predict what your code returns (we run it and compare) and explain your own changes. Integrity signals are shown to recruiters.' },
       ],
       certifies: 'Maintaining Working Code at Level 2, within the Maintenance cluster of Python.',
       doesNotCertify: 'Python as a whole. Not building systems from scratch, algorithms, frameworks (Django, pandas) or performance.',

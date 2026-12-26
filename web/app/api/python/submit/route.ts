@@ -1,13 +1,10 @@
 // Round 1 (bug fix) or round 2 (refund feature): the server keeps its own copy.
 import * as pack from "@/lib/engine/python/pack.js";
 import { readFiles } from "@/lib/engine/python/input";
+import { createLive } from "@/lib/engine/live.js";
+import { ORIGINAL_TEST_NAMES } from "@/lib/engine/python/names.js";
 import { currentUserId, fail, json, ownSession, readJson } from "@/lib/engine/api";
 
-const QUESTIONS = (trace: string) => [
-  `Without running anything: what does your final code return for\n${trace}\n(Answer with the number.)`,
-  "Why was the bug there in the first place? What was the actual mistake in the code?",
-  "Name one case your tests still don't cover, and why it matters.",
-];
 
 export async function POST(req: Request) {
   const userId = await currentUserId();
@@ -28,7 +25,7 @@ export async function POST(req: Request) {
     return json(200, { phase: "round2", change: pack.publicChange(session.hidden) });
   }
   session.s2 = sub;
-  session.questions = QUESTIONS(session.hidden.trace);
+  session.live = createLive(pack.liveQuestions(session.hidden, sub, ORIGINAL_TEST_NAMES));
   session.phase = "defence";
-  return json(200, { phase: "defence", questions: session.questions });
+  return json(200, { phase: "defence", liveTotal: session.live.questions.length });
 }

@@ -14,9 +14,10 @@ const PY_L2 = {
     { id: 'PY-2', source: 'computed', text: 'Tests that catch bugs: the candidate\'s own tests fail on deliberately broken versions of the code (mutation check), not just pass on theirs.' },
     { id: 'PY-3', source: 'computed', text: 'Change implemented correctly: the new refund rule works on hidden cases, including the 48-hour boundary and losing the group discount.' },
     { id: 'PY-4', source: 'computed', text: 'Proportionate change: fixes and extends the existing design rather than rewriting it; no original function removed, no sprawling function.' },
-    { id: 'PY-5', source: 'computed', text: 'Can trace their own code: predicts, without running it, what their final code returns for a given order.' },
-    { id: 'PY-6', source: 'model', text: 'Explains cause and limits: names the root cause of the bug (not just the symptom) and an honest gap in their own tests.' },
+    { id: 'PY-5', source: 'computed', text: 'Can trace their own code: in the timed live defence, predicts without running it what their final code returns for two new orders (1 point each, exact).' },
+    { id: 'PY-6', source: 'model', text: 'Explains their own code live: under a timer, with the code hidden, says exactly what they would change for a new rule and what one of their own tests protects against.' },
   ],
+  liveDefence: 'Four timed questions, one at a time, no going back; paste blocked. More than one integrity flag (late, left the page, paste attempt, text not typed) withholds Verified.',
   universalFails: [
     { id: 'UF-P1', source: 'computed', text: 'Broke working code: one of the original passing tests fails on the final code.' },
     { id: 'UF-P2', source: 'computed', text: 'Tests tampered with: an original test was edited or deleted.' },

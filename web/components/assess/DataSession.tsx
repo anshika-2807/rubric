@@ -4,6 +4,7 @@
 // reveals the update, then asks two defence questions.
 import { useEffect, useRef, useState } from "react";
 import { post } from "@/lib/api-client";
+import { LiveDefence } from "@/components/assess/LiveDefence";
 
 type Brief = { brand: string; manager: { name: string; role: string }; outlets: string[]; period: string; message: string };
 type Change = { message: string; period: string };
@@ -13,8 +14,7 @@ export function DataSession({ title }: { title: string }) {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [brief, setBrief] = useState<Brief | null>(null);
   const [change, setChange] = useState<Change | null>(null);
-  const [questions, setQuestions] = useState<string[]>([]);
-  const [answers, setAnswers] = useState<string[]>(["", ""]);
+  const [liveTotal, setLiveTotal] = useState(4);
   const [phase, setPhase] = useState<Phase>("loading");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ text: string; error?: boolean }>({ text: "Preparing your dataset…" });
@@ -53,8 +53,8 @@ export function DataSession({ title }: { title: string }) {
         setStatus({ text: "New data arrived. Update your workbook and upload it again." });
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        setQuestions(d.questions); setPhase("defence");
-        setStatus({ text: "Last step: two quick questions about your analysis." });
+        setLiveTotal(d.liveTotal); setPhase("defence");
+        setStatus({ text: "Last step: the live defence." });
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     } catch (err) {
@@ -63,14 +63,17 @@ export function DataSession({ title }: { title: string }) {
   }
 
   async function finish() {
-    if (!sessionId || busy) return;
-    if (answers.some((a) => a.trim().length < 10)) { setStatus({ text: "Answer both questions in a sentence or two.", error: true }); return; }
+    if (!sessionId) return;
     setBusy(true); setPhase("scoring"); setStatus({ text: "Scoring against the rubric…" });
-    try {
-      const d = await post("/api/excel-data/end", { sessionId, answers });
-      window.location.href = d.resultUrl;
-    } catch (err) {
-      setPhase("defence"); setBusy(false); setStatus({ text: (err as Error).message, error: true });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const d = await post("/api/excel-data/end", { sessionId });
+        window.location.href = d.resultUrl;
+        return;
+      } catch (err) {
+        if (attempt === 2) { setBusy(false); setStatus({ text: (err as Error).message, error: true }); }
+        else await new Promise((r) => setTimeout(r, 4000));
+      }
     }
   }
 
@@ -137,20 +140,12 @@ export function DataSession({ title }: { title: string }) {
         </form>
       )}
 
-      {(phase === "defence" || phase === "scoring") && (
-        <section className="rb-panel" style={{ marginTop: 18 }}>
-          <span className="rb-label">{brief?.manager.name} has two questions</span>
-          {questions.map((q, i) => (
-            <label key={i} style={{ display: "block", marginTop: 16 }}>
-              <span style={{ fontWeight: 600, display: "block", marginBottom: 6 }}>{q}</span>
-              <textarea className="rb-field" rows={3} maxLength={1200} value={answers[i]} disabled={phase === "scoring"}
-                onChange={(e) => setAnswers((a) => a.map((x, j) => (j === i ? e.target.value : x)))} />
-            </label>
-          ))}
-          <button className="rb-btn rb-btn-accent" style={{ marginTop: 18 }} onClick={finish} disabled={busy}>
-            {phase === "scoring" ? "Scoring…" : "Finish and see my result"}
-          </button>
-        </section>
+      {phase === "defence" && sessionId && (
+        <LiveDefence sessionId={sessionId} total={liveTotal} who={brief?.manager.name ?? "The manager"} onDone={finish}
+          filesNote="You can look at your own workbook. Answer in your own words." />
+      )}
+      {phase === "scoring" && !busy && (
+        <button className="rb-btn rb-btn-accent" style={{ marginTop: 18 }} onClick={finish}>Score</button>
       )}
     </div>
   );

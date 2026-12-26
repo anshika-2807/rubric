@@ -8,17 +8,53 @@ import { ORIGINAL_CODE, ORIGINAL_TESTS } from './festpass-files.js';
 
 const LEAD = { name: 'Riya Menon', role: 'tech lead at FestPass, a two-person student startup' };
 
-// Trace questions: the candidate predicts what THEIR final code returns, without
-// running it. One is picked per attempt so answers don't circulate as one number.
-const TRACE = [
-  "total(Order(['full', 'day', 'day', 'day'], days_before=31, coupon='CAMPUS50', group_code='SQUAD'))",
-  "refund_amount(Order(['day', 'day', 'day', 'day', 'full'], days_before=10, group_code='HOSTELGANG'), 2, 20)",
-  "refund_amount(Order(['vip', 'day', 'day', 'day'], days_before=40, group_code='SQUAD'), 1, 47)",
-];
-
 function instanceForSession(attemptId) {
   const h = crypto.createHash('sha256').update('festpass:' + attemptId).digest();
-  return { id: `festpass-v1-t${h[0] % TRACE.length}`, lead: LEAD, trace: TRACE[h[0] % TRACE.length] };
+  return { id: `festpass-v2-${h.toString('hex').slice(0, 8)}`, lead: LEAD, seed: h.readUInt32BE(0) };
+}
+
+// Small deterministic PRNG so each attempt gets its own live questions.
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const pick = (r, xs) => xs[Math.floor(r() * xs.length)];
+
+function randomOrder(r, { min = 2, max = 6 } = {}) {
+  const n = min + Math.floor(r() * (max - min + 1));
+  const tickets = Array.from({ length: n }, () => pick(r, ['day', 'day', 'full', 'vip']));
+  const days = pick(r, [3, 8, 15, 29, 30, 31, 44]);
+  const coupon = r() < 0.4 ? pick(r, ['CAMPUS50', 'FRESHER100']) : null;
+  const group = r() < 0.75 ? pick(r, ['SQUAD', 'HOSTELGANG']) : null;
+  const args = [`[${tickets.map((t) => `'${t}'`).join(', ')}]`, `days_before=${days}`];
+  if (coupon) args.push(`coupon='${coupon}'`);
+  if (group) args.push(`group_code='${group}'`);
+  return { n, expr: `Order(${args.join(', ')})` };
+}
+
+/**
+ * Four live questions, built after the final submission from THIS attempt's
+ * seed and the candidate's own tests. Trace answers are checked by running
+ * their final code, not against our reference.
+ */
+function liveQuestions(inst, s2, originalTestNames) {
+  const r = rng(inst.seed);
+  const o1 = randomOrder(r, { min: 3, max: 6 });
+  const o2 = randomOrder(r, { min: 4, max: 6 });
+  const count = 1 + Math.floor(r() * 2);
+  const hours = pick(r, [6, 30, 47, 48, 49, 72]);
+  const trace1 = `total(${o1.expr})`;
+  const trace2 = `refund_amount(${o2.expr}, ${count}, ${hours})`;
+  const own = [...s2.tests.matchAll(/^def (test_\w+)\s*\(/gm)].map((m) => m[1]).filter((n) => !originalTestNames.includes(n));
+  const testName = own.length ? pick(r, own) : null;
+  return [
+    { id: 'L1', kind: 'number', seconds: 90, expr: trace1, prompt: `Without running anything: what does your final code return for\n${trace1}` },
+    { id: 'L2', kind: 'number', seconds: 90, expr: trace2, prompt: `And this one?\n${trace2}` },
+    { id: 'L3', kind: 'text', seconds: 120, prompt: 'Finance changes the rule: groups of 5 or more now get the discount. What exactly would you change in your code, and would any of your tests need to change?' },
+    testName
+      ? { id: 'L4', kind: 'text', seconds: 120, testName, prompt: `Your test ${testName}: what bug would it catch? Answer from memory.` }
+      : { id: 'L4', kind: 'text', seconds: 120, testName: null, prompt: 'You added no new tests. Which part of the spec is most likely to break unnoticed, and why?' },
+  ];
 }
 
 function publicBrief(inst) {
@@ -54,4 +90,4 @@ function publicChange(inst) {
   };
 }
 
-export { instanceForSession, publicBrief, publicChange };
+export { instanceForSession, publicBrief, publicChange, liveQuestions };

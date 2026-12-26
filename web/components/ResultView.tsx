@@ -27,6 +27,9 @@ function anchorText(skillId: string): Record<string, string> {
 
 // Only a model-graded pass reads as verified. Demo and degraded runs are labelled honestly.
 function framing(row: Attempt) {
+  if (row.grading === "model" && row.pass && !row.verified) return { headline: "Passed, not confirmed", color: "var(--warning)",
+    badge: "Not confirmed: live defence flags", solid: false, warn: true,
+    note: "The work cleared the bar, but the timed live defence raised integrity signals (see below). It is not recorded as a verified competency. Retake to confirm." };
   if (row.grading === "model") return row.pass
     ? { headline: "Verified", color: "var(--success)", badge: "Verified competency", solid: true, note: null, warn: false }
     : { headline: "Not yet", color: "var(--danger)", badge: "Assessed — not passed", solid: false, warn: false,
@@ -111,7 +114,7 @@ function PythonEvidence({ report, artifacts, showEvidence }: { report: any; arti
     ["Broken versions your tests caught", m.killed != null ? `${m.killed} of ${m.nMut}` : "—"],
     ["New tests that pass on a correct solution", String(m.newTests ?? "—")],
     ["Original code kept", m.similarity != null ? `${Math.round(m.similarity * 100)}%` : "—"],
-    ["Trace: predicted vs actual", m.traceActual != null ? `${m.traceSaid ?? "—"} vs ${m.traceActual}` : "—"],
+    ...((m.traces || []) as any[]).map((t, i): [string, string] => [`Live trace ${i + 1}: predicted vs actual`, `${t.said ?? "—"} vs ${t.actual ?? "error"} ${t.ok ? "✓" : "✕"}`]),
   ];
   return (
     <div className="rb-stack" style={{ gap: 16 }}>
@@ -143,6 +146,40 @@ function PythonEvidence({ report, artifacts, showEvidence }: { report: any; arti
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+function LivePanel({ report, artifacts, showEvidence }: { report: any; artifacts: any; showEvidence: boolean }) {
+  const integ = report.integrity;
+  if (!integ) return null;
+  const answers: any[] = artifacts.live || [];
+  return (
+    <div className="rb-panel" style={{ marginTop: 18 }}>
+      <div className="rb-row rb-between">
+        <span className="rb-label">Live defence · timed, one at a time, paste blocked</span>
+        <span className={`rb-pill ${integ.flags.length === 0 ? "rb-pill-success" : integ.ok ? "rb-pill-line" : ""}`}>
+          {integ.flags.length === 0 ? "No integrity flags" : `${integ.flags.length} flag${integ.flags.length === 1 ? "" : "s"}`}
+        </span>
+      </div>
+      {integ.flags.length > 0 && (
+        <ul style={{ marginTop: 10, paddingLeft: 18, fontSize: 14, lineHeight: 1.6 }}>
+          {integ.flags.map((f: any, i: number) => <li key={i}><span className="rb-mono">{f.q}</span> {f.note}</li>)}
+        </ul>
+      )}
+      {(report.liveFacts || []).length > 0 && (
+        <table className="rb-table" style={{ marginTop: 12 }}><tbody>
+          {report.liveFacts.map((f: any) => <tr key={f.q}><td>{f.q}</td><td style={{ textAlign: "right" }}>said {f.said ?? "—"} · actual {f.truth} {f.ok ? "✓" : "✕"}</td></tr>)}
+        </tbody></table>
+      )}
+      {showEvidence && answers.map((a, i) => (
+        <div key={i} style={{ marginTop: 14 }}>
+          <p style={{ fontWeight: 600, fontSize: 14, whiteSpace: "pre-wrap" }}>Q{i + 1}. {a.prompt}</p>
+          <p className="rb-label" style={{ textTransform: "none", marginTop: 4 }}>{a.elapsedS}s of {a.seconds}s{a.late ? " · late (not counted)" : ""}</p>
+          <blockquote className="rb-quote">{a.answer || "—"}</blockquote>
+        </div>
+      ))}
+      <p style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 10 }}>Timing is measured by the server. More than {integ.maxFlags} flag withholds Verified; flags never fail an attempt on their own.</p>
     </div>
   );
 }
@@ -343,6 +380,7 @@ export function ResultView({ row, owner, isOwner, showEvidence, showTranscript, 
             : row.skill_id === "excel-data" ? <DataEvidence report={report} artifacts={artifacts} showEvidence={showEvidence} />
             : row.skill_id === "python" ? <PythonEvidence report={report} artifacts={artifacts} showEvidence={showEvidence} />
             : <CompositionEvidence report={report} artifacts={artifacts} />}
+          <LivePanel report={report} artifacts={artifacts} showEvidence={showEvidence} />
         </div>
       </section>
 
