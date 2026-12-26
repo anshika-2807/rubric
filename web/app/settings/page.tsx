@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { ProfileForm } from "./ProfileForm";
 import { CopyButton } from "./CopyButton";
@@ -29,6 +30,7 @@ function linkState(l: { revoked: boolean; expires_at: string | null }) {
 }
 
 async function Settings() {
+  await connection(); // per-request: live data + clock
   const user = await getUser();
   if (!user) redirect("/login");
   const supabase = await createClient();
