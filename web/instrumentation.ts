@@ -6,4 +6,7 @@ export async function register() {
   const [{ getStore }, { getAdmin }] = await Promise.all([import("@/lib/engine/store"), import("@/lib/supabase/admin")]);
   getStore();
   getAdmin();
+  // Pre-load one Python sandbox so the first "Run tests" doesn't wait ~20 s on a small server.
+  const { warmPython } = await import("@/lib/engine/python/sandbox.js");
+  warmPython();
 }

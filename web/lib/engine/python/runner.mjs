@@ -12,10 +12,6 @@ process.binding = (name) => { if (name === 'constants') return { fs: fs.constant
 
 const { loadPyodide } = await import('pyodide');
 
-let input = '';
-for await (const chunk of process.stdin) input += chunk;
-const job = JSON.parse(input);
-
 const out = (o) => process.stdout.write(JSON.stringify(o));
 let py;
 try {
@@ -105,8 +101,15 @@ def shape(original, final):
             'longestFunction': max(ff.values()) if ff else 0, 'lines': len(final.splitlines())}
 `;
 
+try { py.runPython(HARNESS); } catch (e) { out({ ok: false, error: 'harness failed: ' + e.message }); process.exit(0); }
+
+// Warm and waiting: the parent keeps one of these ready so a job doesn't pay the load time.
+process.stdout.write('READY\n');
+let input = '';
+for await (const chunk of process.stdin) input += chunk;
+const job = JSON.parse(input);
+
 try {
-  py.runPython(HARNESS);
   py.globals.set('JOB', py.toPy(job));
   const res = py.runPython(`
 import json

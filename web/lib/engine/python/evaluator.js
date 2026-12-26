@@ -29,7 +29,7 @@ async function runEverything(s1, s2, trace) {
     trace: { kind: 'eval', modules: { festpass: s2.code }, expr: trace },
   };
   for (const [k, code] of Object.entries(MUTANTS)) tasks['mut_' + k] = { kind: 'suite', modules: { festpass: code }, tests: s2.tests };
-  return runPython({ tasks });
+  return runPython({ tasks }, { timeoutMs: 90_000 });
 }
 
 /** Candidate code never finished: every execution counts as failed; parsing still runs. */
