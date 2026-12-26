@@ -1,7 +1,7 @@
 # Python skill — rubric research (v0.1)
 
 > Steps 1–5 of the "adding a new skill" process (system-design-v2 §8).
-> Status: **research done, decisions pending.** No code until signed off.
+> Status: **built** (Phase 4). Decisions: browser editor · server sandbox · FestPass · AI allowed.
 
 ---
 
@@ -114,7 +114,7 @@
 
 ---
 
-## 6. Decisions needed
+## 6. Decisions (approved)
 1. **Work surface:** an in-browser editor with Python running in the browser (recommended: no install, works on any laptop, we control the files) vs upload a .zip from their own editor.
 2. **Where scoring runs:** Pyodide inside the server (recommended: Python in a WebAssembly sandbox, no extra service or cost) vs a paid sandbox API (Judge0 / E2B: more isolation, needs an account + key).
 3. **Scenario for instance #1:** FestPass ticket pricing (above) vs bill-splitting for a hostel group vs a library late-fee calculator.
@@ -129,3 +129,14 @@
 - AI agents — [SWE-Marathon](https://arxiv.org/html/2606.07682), [SWE-ABS](https://arxiv.org/pdf/2603.00520), [DeepSWE](https://arxiv.org/pdf/2607.07946), [SWE-Compass](https://arxiv.org/pdf/2511.05459), [SWE-Bench Pro](https://arxiv.org/pdf/2509.16941)
 
 *Facts come from search summaries; some sources are practitioner blogs, and some arXiv IDs should be verified before citing publicly.*
+
+---
+
+## 7. As built (v1)
+- Engine: `web/lib/engine/python/` (pack, sandbox, runner, evaluator, anchors). Task source + generator: `source/`.
+- **Sandbox:** each run is a separate Node process with Pyodide. It runs with Node's permission mode (read-only access to the Pyodide folder only, no writes, no child processes), an empty environment (no keys), 256 MB heap, and a 20 s kill. Inside Python, the JS bridge modules are removed and imports such as `js`, `pyodide`, `ctypes`, `socket`, `subprocess` and `importlib` are blocked. One job at a time, because the server has 512 MB.
+- Change from the plan: "Run tests" runs on the server sandbox, not in the browser. It's the same experience for the student, with one runtime to secure.
+- Hidden tests: 9 for the bug, 9 for refunds. Mutants: 6, each caught by the hidden suite and invisible to the original tests.
+- Synthetic calibration: careful **12/12** · naive (weak tests, proportional refund) **4/12** · hard-coder + edited test **3/12 with 2 universal fails** · infinite loop: scored as failing, not stuck.
+- Known limit: the trace question can be beaten by running the code locally. It's a speed bump, not proof. Real-people calibration is still to do.
+- The reference solution lives in the repo (like the Excel generator). Fine for the demo; move it to private storage before public launch.

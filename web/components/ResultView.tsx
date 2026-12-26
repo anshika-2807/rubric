@@ -7,6 +7,7 @@ import { credentialDescriptor } from "@/lib/engine/skills.js";
 import { PROBLEM_FRAMING_L2, SECONDARY } from "@/lib/engine/anchors.js";
 import { COMPOSITION_L2 } from "@/lib/engine/composition/anchors.js";
 import { DATA_L2 } from "@/lib/engine/data/anchors.js";
+import { PY_L2 } from "@/lib/engine/python/anchors.js";
 
 function anchorText(skillId: string): Record<string, string> {
   const map: Record<string, string> = {};
@@ -16,6 +17,8 @@ function anchorText(skillId: string): Record<string, string> {
     SECONDARY.forEach((s: any) => add(s.anchors));
   } else if (skillId === "excel-data") {
     add(DATA_L2.anchors); add(DATA_L2.universalFails);
+  } else if (skillId === "python") {
+    add(PY_L2.anchors); add(PY_L2.universalFails);
   } else {
     add(COMPOSITION_L2.anchors); add(COMPOSITION_L2.universalFails);
   }
@@ -93,6 +96,50 @@ function DataEvidence({ report, artifacts, showEvidence }: { report: any; artifa
           <span className="rb-label">Defence</span>
           {artifacts.defence.map((d: any, i: number) => (
             <div key={i} style={{ marginTop: 12 }}><p style={{ fontWeight: 600, fontSize: 14 }}>{d.q}</p><blockquote className="rb-quote">{d.a || "—"}</blockquote></div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PythonEvidence({ report, artifacts, showEvidence }: { report: any; artifacts: any; showEvidence: boolean }) {
+  const m = report.metrics || {};
+  const rows: [string, string][] = [
+    ["Bug fix: hidden tests passed", m.r1 ?? "—"],
+    ["Refund feature: hidden tests passed", m.r2 ?? "—"],
+    ["Broken versions your tests caught", m.killed != null ? `${m.killed} of ${m.nMut}` : "—"],
+    ["New tests that pass on a correct solution", String(m.newTests ?? "—")],
+    ["Original code kept", m.similarity != null ? `${Math.round(m.similarity * 100)}%` : "—"],
+    ["Trace: predicted vs actual", m.traceActual != null ? `${m.traceSaid ?? "—"} vs ${m.traceActual}` : "—"],
+  ];
+  return (
+    <div className="rb-stack" style={{ gap: 16 }}>
+      <div className="rb-panel">
+        <span className="rb-label">Run in a sandbox, against tests you never saw</span>
+        <table className="rb-table" style={{ marginTop: 12 }}><tbody>
+          {rows.map(([k, v]) => <tr key={k}><td>{k}</td><td style={{ fontWeight: 600, textAlign: "right" }}>{v}</td></tr>)}
+        </tbody></table>
+      </div>
+      {showEvidence && artifacts.round2?.code && (
+        <details className="rb-panel">
+          <summary className="rb-label" style={{ cursor: "pointer" }}>Final code and tests</summary>
+          <pre className="rb-code" style={{ padding: 12 }}>{artifacts.round2.code}</pre>
+          <pre className="rb-code" style={{ padding: 12 }}>{artifacts.round2.tests}</pre>
+        </details>
+      )}
+      {showEvidence && artifacts.round1?.note && (
+        <div className="rb-panel">
+          <span className="rb-label">Notes to the tech lead</span>
+          <blockquote className="rb-quote" style={{ marginTop: 10 }}>{artifacts.round1.note}</blockquote>
+          {artifacts.round2?.note && <blockquote className="rb-quote">{artifacts.round2.note}</blockquote>}
+        </div>
+      )}
+      {showEvidence && artifacts.defence && (
+        <div className="rb-panel">
+          <span className="rb-label">Defence</span>
+          {artifacts.defence.map((d: any, i: number) => (
+            <div key={i} style={{ marginTop: 12 }}><p style={{ fontWeight: 600, fontSize: 14, whiteSpace: "pre-wrap" }}>{d.q}</p><blockquote className="rb-quote">{d.a || "—"}</blockquote></div>
           ))}
         </div>
       )}
@@ -294,6 +341,7 @@ export function ResultView({ row, owner, isOwner, showEvidence, showTranscript, 
         <div style={{ marginTop: 18 }}>
           {row.skill_id === "consultancy" ? <TrustCurve report={report} artifacts={artifacts} />
             : row.skill_id === "excel-data" ? <DataEvidence report={report} artifacts={artifacts} showEvidence={showEvidence} />
+            : row.skill_id === "python" ? <PythonEvidence report={report} artifacts={artifacts} showEvidence={showEvidence} />
             : <CompositionEvidence report={report} artifacts={artifacts} />}
         </div>
       </section>

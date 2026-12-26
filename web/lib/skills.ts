@@ -33,8 +33,11 @@ export const SKILLS: Skill[] = [
   },
   // Planned — added one by one, each after its rubric research (see docs/system-design-v2.md).
 
-  { id: "python", code: "RB-ENG-02", name: "Python", category: "Engineering", archetype: "Output-verifiable", available: false,
-    blurb: "Fix and extend working code when the requirement shifts. Judged on hidden tests and your explanation." },
+  {
+    id: "python", code: "RB-ENG-02", name: "Python", category: "Engineering",
+    archetype: "Output-verifiable", available: true, level: "L2", competency: "Maintaining Working Code", durationMin: 35,
+    blurb: "Fix and extend someone else's code when the requirement shifts. Judged on hidden tests and your explanation.",
+  },
   { id: "marketing-writing", code: "RB-WRT-02", name: "Marketing Writing", category: "Writing", archetype: "Artifact + defense", available: false,
     blurb: "Write for a real audience and brief. Then the brief changes. Adapt the copy and defend your cuts." },
 ];
