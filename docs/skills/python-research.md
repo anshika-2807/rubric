@@ -140,3 +140,9 @@
 - Synthetic calibration: careful **12/12** · naive (weak tests, proportional refund) **4/12** · hard-coder + edited test **3/12 with 2 universal fails** · infinite loop: scored as failing, not stuck.
 - Known limit: the trace question can be beaten by running the code locally. It's a speed bump, not proof. Real-people calibration is still to do.
 - The reference solution lives in the repo (like the Excel generator). Fine for the demo; move it to private storage before public launch.
+
+### Blind AI test (v1)
+A fresh AI agent got only the student's view: brief, code and change. It had no tools, could not run code, and saw no rubric.
+- Result: **12/12, would be Verified.** Bug fixed 9/9, refunds 10/10, its tests caught 4/6 mutants, and it got the trace exact on all 3 questions without running anything.
+- It also found a spec gap: a refund could be negative. Fixed: the spec now says "never negative", with a hidden test for it.
+- **Conclusion: at this task size, "AI allowed" plus code-only evidence cannot tell a student from a chatbot.** See the decision in the system-design doc.

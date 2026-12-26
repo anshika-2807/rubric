@@ -47,6 +47,7 @@ function publicChange(inst) {
       'It refunds the LAST `count` tickets of the order and returns how many rupees go back.',
       'Refunds are allowed up to and including 48 hours after purchase. After that, it returns 0.',
       'The rest of the order must be re-priced as a new order: if fewer than 4 tickets remain, they lose the group discount. So the refund is the original total minus the new total of the tickets they keep.',
+      'A refund is never negative: if the kept tickets would cost more than the original order, return 0.',
       'count must be between 1 and the number of tickets, otherwise raise ValueError.',
       'Add tests for it. Everything from round 1 must keep working.',
     ],

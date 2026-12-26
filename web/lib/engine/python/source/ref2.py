@@ -76,4 +76,4 @@ def refund_amount(order: Order, count: int, hours_since_purchase: float) -> floa
     if hours_since_purchase > REFUND_WINDOW_HOURS:
         return 0.0
     remaining = Order(order.tickets[:-count], order.days_before, order.coupon, order.group_code)
-    return round(total(order) - total(remaining), 2)
+    return max(round(total(order) - total(remaining), 2), 0.0)

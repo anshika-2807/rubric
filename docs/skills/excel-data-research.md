@@ -162,3 +162,9 @@ Two streams, like the existing skills.
 - Figures are matched against 24 computation methods (dedup × refund handling × denominator). The closest one within 2% shows which traps were handled.
 - Workbook check: the reported figures are located in the .xlsx; formula vs typed value, raw data kept (≥600 rows), formulas over 300 characters flagged.
 - Calibration so far, with synthetic candidates on the live site: careful analyst **12/12 (verified)** · naive "total sales, typed in" **2/12**. Still to do: 3–5 real people, plus a real chatbot attempt.
+
+### Blind AI test (v1)
+A fresh AI agent with a code tool (like ChatGPT data analysis) and no rubric produced the **exactly correct method**: deduplicated, refunds subtracted, per trading day. It wrote 2,604 formulas, kept the raw data and wrote an honest note.
+- Its file had never been calculated (it was script-generated), so the figures couldn't be traced. Fix: uncalculated workbooks are now rejected at upload with "open it in Excel/Sheets, save, upload again".
+- After one re-save, every figure traced to a formula, so it would score at or near full marks.
+- **Same conclusion as Python.**

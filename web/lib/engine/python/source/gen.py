@@ -19,6 +19,7 @@ cases2 = {
  'test_h_refund_at_exactly_48h': "refund_amount(Order(['full','full'], days_before=5), 1, 48)",
  'test_h_refund_after_window': "refund_amount(Order(['full','full'], days_before=5), 1, 48.5)",
  'test_h_refund_everything': "refund_amount(Order(['day']*4, days_before=40, group_code='HOSTELGANG'), 4, 1)",
+ 'test_h_refund_never_negative': "refund_amount(Order(['vip', 'vip', 'vip', 'day'], days_before=5, group_code='SQUAD'), 1, 1)",
  'test_h_refund_with_coupon_no_group': "refund_amount(Order(['day','full'], days_before=5, coupon='CAMPUS50'), 1, 3)",
 }
 def emit(cases, extra=''):
@@ -57,9 +58,9 @@ muts = {
  'M1': ("    if len(order.tickets) >= GROUP_MIN:", "    if len(order.tickets) > GROUP_MIN:"),
  'M2': ("    if order.group_code not in GROUP_CODES:", "    if order.group_code is None:"),
  'M3': ("    amount -= group_discount(order, amount)\n    amount -= coupon_value(order)", "    amount -= coupon_value(order)\n    amount -= group_discount(order, amount)"),
- 'M4': ("    return round(total(order) - total(remaining), 2)", "    return round((total(order) - total(remaining)) / (1 + GST_RATE), 2)"),
+ 'M4': ("    return max(round(total(order) - total(remaining), 2), 0.0)", "    return max(round((total(order) - total(remaining)) / (1 + GST_RATE), 2), 0.0)"),
  'M5': ("    if hours_since_purchase > REFUND_WINDOW_HOURS:", "    if hours_since_purchase >= REFUND_WINDOW_HOURS:"),
- 'M6': ("    return round(total(order) - total(remaining), 2)\n", "    return round(total(order) * count / len(order.tickets), 2)\n"),
+ 'M6': ("    return max(round(total(order) - total(remaining), 2), 0.0)\n", "    return round(total(order) * count / len(order.tickets), 2)\n"),
 }
 import json
 mm = {}
