@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
@@ -24,6 +25,9 @@ export async function createClient() {
 /** Signed-in user, or null. Never throws, so pages render without Supabase. */
 export async function getUser() {
   if (!supabaseConfigured) return null;
+  // Who is signed in is per-request by definition. Opting in here keeps
+  // supabase-js's clock reads (token expiry) out of Next's prerender passes.
+  await connection();
   try {
     const supabase = await createClient();
     const { data } = await supabase.auth.getUser();

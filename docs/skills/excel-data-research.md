@@ -1,7 +1,7 @@
 # Excel / data skill — rubric research (v0.1)
 
 > Step 1–5 of the "adding a new skill" process (system-design-v2 §8).
-> Status: **research done, decisions pending.** No code until this is signed off.
+> Status: **built and live** (Phase 3). Decisions: file upload · café chain · AI allowed.
 
 ---
 
@@ -137,7 +137,7 @@ Two streams, like the existing skills.
 
 ---
 
-## 6. Decisions needed
+## 6. Decisions (approved)
 1. **Work surface:** upload a real file (recommended: authentic, cheap to build, parse with a library) vs an in-browser grid (more control, much more to build).
 2. **Scenario theme for instance #1:** café chain (above) vs college fest ticket sales vs D2C brand orders.
 3. **AI policy:** allowed and assumed (recommended; matches our open-book stance) vs banned.
@@ -153,3 +153,12 @@ Two streams, like the existing skills.
 - Selection validity — [Schmidt & Hunter 1998](https://is.muni.cz/el/econ/jaro2021/MPH_AHMR/111328406/Schmidt_1998_vyber_selection_methods.pdf), [Schmidt & Oh 2016](https://home.ubalt.edu/tmitch/645/session%204/Schmidt%20&%20Oh%20validity%20and%20util%20100%20yrs%20of%20research%20Wk%20PPR%202016.pdf), [Roth et al. 2005](https://web.pdx.edu/~mccunee/quant_621/Outlines/Roth%20et%20al%202005.doc), [OPM: job knowledge tests](https://opm.gov/policy-data-oversight/assessment-and-selection/other-assessment-methods/job-knowledge-tests)
 
 *Note: some source pages couldn't be opened from this environment; the facts above come from search summaries of them. Figures from small studies (Panko) are indicative, not exact.*
+
+---
+
+## 7. As built (v1)
+- Engine: `web/lib/engine/data/` (brief generator, workbook reader, evaluator, defence questions, anchors).
+- Every attempt gets its own seeded dataset; the recipe stays on the server.
+- Figures are matched against 24 computation methods (dedup × refund handling × denominator). The closest one within 2% shows which traps were handled.
+- Workbook check: the reported figures are located in the .xlsx; formula vs typed value, raw data kept (≥600 rows), formulas over 300 characters flagged.
+- Calibration so far, with synthetic candidates on the live site: careful analyst **12/12 (verified)** · naive "total sales, typed in" **2/12**. Still to do: 3–5 real people, plus a real chatbot attempt.
