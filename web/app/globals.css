@@ -186,3 +186,39 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 .rb-nav-links a { font: 14px var(--font-sans); color: var(--ink-muted); text-decoration: none; }
 .rb-nav-links a.here { color: var(--ink); font-weight: 600; border-bottom: 2px solid var(--accent); padding-bottom: 5px; }
 .rb-nav-links a.rb-btn { color: var(--on-inverse); }
+
+/* ── Assessment sessions ───────────────────────────────────────────────── */
+.rb-sessionbar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); background: var(--inverse); color: var(--on-inverse); padding: 13px var(--space-5); }
+.rb-sessionbar .rb-label { color: var(--on-inverse); opacity: .6; }
+.rb-sessionbar .rb-label-accent { color: var(--accent); opacity: 1; }
+.rb-session-grid { display: grid; grid-template-columns: 1fr 300px; gap: 18px; align-items: start; padding-block: var(--space-5) var(--space-8); }
+.rb-chat { background: var(--card); border: 1px solid var(--line); height: min(56vh, 520px); overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.rb-msg { max-width: 78%; padding: 12px 14px; font-size: 14px; line-height: 1.55; }
+.rb-msg .who { font: 500 9px var(--font-mono); letter-spacing: .14em; display: block; margin-bottom: 5px; opacity: .65; }
+.rb-msg.client { background: var(--paper-alt); border: 1px solid var(--line); align-self: flex-start; }
+.rb-msg.client .who { color: var(--accent-ink); opacity: 1; }
+.rb-msg.cand { background: var(--inverse); color: var(--on-inverse); align-self: flex-end; }
+.rb-msg.sys { align-self: center; max-width: 100%; border: 1px dashed var(--line-strong); font-size: 12px; }
+.rb-typing { align-self: flex-start; display: flex; gap: 4px; padding: 12px 14px; }
+.rb-typing i { width: 6px; height: 6px; background: var(--accent); animation: rb-blink 1.2s infinite; }
+.rb-typing i:nth-child(2) { animation-delay: .2s } .rb-typing i:nth-child(3) { animation-delay: .4s }
+@keyframes rb-blink { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
+.rb-composer { display: flex; gap: 10px; margin-top: 12px; }
+.rb-composer textarea { flex: 1; height: 78px; resize: vertical; }
+.rb-status { min-height: 20px; margin-top: 8px; font-size: 13px; color: var(--ink-muted); }
+.rb-status.error { color: var(--danger); }
+.rb-comp-grid { display: grid; grid-template-columns: 220px 1fr 300px; gap: 18px; align-items: start; padding-block: var(--space-5) var(--space-8); }
+.rb-tray { background: var(--card); border: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.rb-tray-chip { width: 100%; text-align: left; background: var(--paper); border: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; font-family: var(--font-sans); color: var(--ink); }
+.rb-tray-chip:hover { border-color: var(--ink); }
+.rb-stage { background: var(--paper-alt); border: 1px solid var(--line); padding: 2px; display: flex; justify-content: center; }
+.rb-canvas { position: relative; background: #fff; overflow: hidden; background-image: linear-gradient(rgba(0,0,0,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.05) 1px, transparent 1px); }
+.rb-el { position: absolute; cursor: grab; user-select: none; touch-action: none; border: 1px solid rgba(0,0,0,.35); background: rgba(255,255,255,.85); overflow: hidden; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 6px 8px; color: #000; }
+.rb-el.dragging { cursor: grabbing; box-shadow: 0 0 0 2px var(--accent); z-index: 20; }
+.rb-el .tag { font: 500 8px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; opacity: .5; }
+.rb-el .txt { font: 13px/1.15 var(--font-serif); }
+.rb-el.kind-image { background: repeating-linear-gradient(45deg, #eee, #eee 6px, #f6f6f6 6px, #f6f6f6 12px); }
+.rb-el.kind-form { background: var(--accent); }
+.rb-el.kind-logo { background: #000; color: #fff; }
+.rb-el.kind-logo .tag { color: var(--accent); opacity: 1; }
+@media (max-width: 1000px) { .rb-comp-grid, .rb-session-grid { grid-template-columns: 1fr; } }

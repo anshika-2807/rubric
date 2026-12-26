@@ -26,7 +26,7 @@ export function SkillCard({ skill }: { skill: Skill }) {
   );
 
   return skill.available ? (
-    <Link href={`/skills#${skill.id}`} id={skill.id} className="rb-card">{body}</Link>
+    <Link href={`/skills/${skill.id}`} className="rb-card">{body}</Link>
   ) : (
     <div className="rb-card" aria-disabled="true">{body}</div>
   );

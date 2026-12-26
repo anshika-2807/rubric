@@ -2,6 +2,9 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/env";
+import Link from "next/link";
+import { getStore, type Attempt, type Verified } from "@/lib/engine/store";
+import { credentialDescriptor } from "@/lib/engine/skills.js";
 
 // Next 16: params is a Promise. The page streams: shell first, data after.
 export default function ProfilePage({ params }: PageProps<"/profile/[handle]">) {
@@ -28,12 +31,21 @@ async function Profile({ params }: { params: Promise<{ handle: string }> }) {
 
   const supabase = await createClient();
   const { data: profile } = await supabase
-    .from("profiles").select("handle, display_name").eq("handle", handle).single();
+    .from("profiles").select("id, handle, display_name").eq("handle", handle).single();
   if (!profile) notFound();
-  return <Shell handle={profile.handle} name={profile.display_name ?? profile.handle} />;
+
+  const store = getStore();
+  const viewer = await getUser();
+  const isOwner = viewer?.id === profile.id;
+  const verified = await store.verified.listByUser(profile.id);
+  // Attempts (incl. not-passed and demo runs) are private to the owner.
+  const attempts = isOwner ? (await store.attempts.listByUser(profile.id)).filter((a) => a.status === "complete") : [];
+  return <Shell handle={profile.handle} name={profile.display_name ?? profile.handle} verified={verified} attempts={attempts} isOwner={isOwner} />;
 }
 
-function Shell({ handle, name, note }: { handle: string; name: string; note?: string }) {
+function Shell({ handle, name, note, verified = [], attempts = [], isOwner = false }: {
+  handle: string; name: string; note?: string; verified?: Verified[]; attempts?: Attempt[]; isOwner?: boolean;
+}) {
   return (
     <div className="rb-shell rb-section">
       <span className="rb-label">rubrik.app/profile/{handle}</span>
@@ -41,10 +53,45 @@ function Shell({ handle, name, note }: { handle: string; name: string; note?: st
       {note && <span className="rb-pill rb-pill-warning" style={{ marginTop: 16 }}><span className="rb-dot" />{note}</span>}
       <div className="rb-panel" style={{ marginTop: 32 }}>
         <span className="rb-label">Verified competencies</span>
-        <p style={{ marginTop: 8, color: "var(--ink-muted)" }}>
-          None yet. Credentials appear here once an assessment passes — each one linked to its evidence.
-        </p>
+        {verified.length === 0 ? (
+          <p style={{ marginTop: 8, color: "var(--ink-muted)" }}>
+            None yet. Credentials appear here once an assessment passes — each one linked to its evidence.
+          </p>
+        ) : (
+          <div className="rb-grid-2" style={{ marginTop: 14 }}>
+            {verified.map((v) => {
+              const d = credentialDescriptor(v.skill_id);
+              return (
+                <Link key={v.id} href={`/result/${v.attempt_id}`} className="rb-card">
+                  <div className="rb-row rb-between">
+                    <span className="rb-pill rb-pill-solid"><span className="rb-dot" />Verified</span>
+                    <span className="rb-label">{v.level}</span>
+                  </div>
+                  <h3 className="rb-display" style={{ fontSize: 26 }}>{d?.competency ?? v.competency_id}</h3>
+                  <div className="rb-card-foot">
+                    <span>{d?.skill}</span>
+                    <span>{new Date(v.verified_at).toLocaleDateString("en-GB")}</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </div>
+      {isOwner && attempts.length > 0 && (
+        <div className="rb-panel" style={{ marginTop: 18 }}>
+          <span className="rb-label">Your attempts · visible to you only</span>
+          <div className="rb-stack" style={{ gap: 0, marginTop: 8 }}>
+            {attempts.map((a) => (
+              <Link key={a.id} href={`/result/${a.id}`} className="rb-row rb-between"
+                style={{ padding: "12px 0", borderTop: "1px solid var(--line)", textDecoration: "none" }}>
+                <span style={{ fontSize: 14 }}>{credentialDescriptor(a.skill_id)?.competency} · {a.level}</span>
+                <span className="rb-label">{a.grading === "model" ? (a.pass ? "Passed" : "Not yet") : "Demo"} · {a.points}/{a.max_points}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
