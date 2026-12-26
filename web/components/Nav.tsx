@@ -26,7 +26,10 @@ export function Nav() {
 async function AuthButton() {
   const user = await getUser();
   return user ? (
-    <Link href="/profile/me" className="rb-btn rb-btn-sm">My profile</Link>
+    <>
+      <Link href="/settings" className="hide-sm">Settings</Link>
+      <Link href="/profile/me" className="rb-btn rb-btn-sm">My profile</Link>
+    </>
   ) : (
     <Link href="/login" className="rb-btn rb-btn-sm">Sign in</Link>
   );

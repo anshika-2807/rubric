@@ -33,7 +33,7 @@ async function Profile({ params }: { params: Promise<{ handle: string }> }) {
 
   const supabase = await createClient();
   const { data: profile } = await supabase
-    .from("profiles").select("id, handle, display_name").eq("handle", handle).single();
+    .from("profiles").select("id, handle, display_name, headline, bio").eq("handle", handle).single();
   if (!profile) notFound();
 
   const store = getStore();
@@ -42,16 +42,25 @@ async function Profile({ params }: { params: Promise<{ handle: string }> }) {
   const verified = await store.verified.listByUser(profile.id);
   // Attempts (incl. not-passed and demo runs) are private to the owner.
   const attempts = isOwner ? (await store.attempts.listByUser(profile.id)).filter((a) => a.status === "complete") : [];
-  return <Shell handle={profile.handle} name={profile.display_name ?? profile.handle} verified={verified} attempts={attempts} isOwner={isOwner} />;
+  return <Shell handle={profile.handle} name={profile.display_name ?? profile.handle} headline={profile.headline} bio={profile.bio} verified={verified} attempts={attempts} isOwner={isOwner} />;
 }
 
-function Shell({ handle, name, note, verified = [], attempts = [], isOwner = false }: {
-  handle: string; name: string; note?: string; verified?: Verified[]; attempts?: Attempt[]; isOwner?: boolean;
+function Shell({ handle, name, headline, bio, note, verified = [], attempts = [], isOwner = false }: {
+  handle: string; name: string; headline?: string | null; bio?: string | null; note?: string;
+  verified?: Verified[]; attempts?: Attempt[]; isOwner?: boolean;
 }) {
   return (
     <div className="rb-shell rb-section">
       <span className="rb-label">rubrik.app/profile/{handle}</span>
       <h1 className="rb-display" style={{ fontSize: 56, marginTop: 12 }}>{name}</h1>
+      {headline && <p className="rb-lede" style={{ marginTop: 6 }}>{headline}</p>}
+      {bio && <p style={{ marginTop: 10, fontSize: 15, maxWidth: 640 }}>{bio}</p>}
+      {isOwner && (
+        <div className="rb-row" style={{ marginTop: 18, gap: 10 }}>
+          <Link href="/settings" className="rb-btn rb-btn-sm rb-btn-accent">Share with a recruiter</Link>
+          <Link href="/settings" className="rb-btn rb-btn-sm rb-btn-ghost">Edit profile</Link>
+        </div>
+      )}
       {note && <span className="rb-pill rb-pill-warning" style={{ marginTop: 16 }}><span className="rb-dot" />{note}</span>}
       <div className="rb-panel" style={{ marginTop: 32 }}>
         <span className="rb-label">Verified competencies</span>

@@ -11,6 +11,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
+  // Absolute base so preview-image URLs resolve on LinkedIn/WhatsApp.
+  metadataBase: new URL(process.env.SITE_URL || "https://rubrik-web.onrender.com"),
   title: { default: "rubrik. — proof of ability", template: "%s · rubrik." },
   description: "Verify what you can actually do — through realistic work, adaptation and evidence-linked assessment.",
 };

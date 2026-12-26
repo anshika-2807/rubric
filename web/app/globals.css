@@ -222,3 +222,9 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 .rb-el.kind-logo { background: #000; color: #fff; }
 .rb-el.kind-logo .tag { color: var(--accent); opacity: 1; }
 @media (max-width: 1000px) { .rb-comp-grid, .rb-session-grid { grid-template-columns: 1fr; } }
+
+/* ── Phase 2: methodology tables ───────────────────────────────────────── */
+.rb-mono { font-family: var(--font-mono); font-size: 12px; }
+.rb-def-row { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.rb-level-row { display: grid; grid-template-columns: 48px 130px 1fr 220px; gap: 18px; padding: 16px 0; border-top: 1px solid var(--line); align-items: baseline; font-size: 14px; }
+@media (max-width: 760px) { .rb-level-row { grid-template-columns: 48px 1fr; } .rb-level-row > :nth-child(n+3) { grid-column: 2; } }
