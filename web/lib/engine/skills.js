@@ -171,6 +171,55 @@ const SKILLS = [
     },
   },
 
+
+  {
+    id: 'excel-data',
+    code: 'RB-DAT-02',
+    name: 'Excel & Data Analysis',
+    category: 'Data',
+    archetype: 'Output-verifiable + defense',
+    available: true,
+    blurb: 'A messy real dataset and a question from a manager. Clean it, answer it, update it when the facts change, defend the numbers.',
+    clusters: [
+      { name: 'Analysis', competencies: ['Trustworthy Analysis', 'Data Cleaning', 'Aggregation & Comparison'] },
+      { name: 'Modelling', competencies: ['Workbook Structure', 'Scenario & Sensitivity'] },
+      { name: 'Communication', competencies: ['Stakeholder Summary', 'Charting'] },
+    ],
+    crossCutting: 'Critical Thinking is scored as a dimension inside every rubric, not as a separate competency.',
+    verification: {
+      competencyId: 'trustworthy_analysis',
+      competency: 'Trustworthy Analysis',
+      cluster: 'Analysis',
+      level: 'L2',
+      levelMeaning: 'The data misleads you, and the facts change after you commit.',
+      archetype: 'Output-verifiable + defense',
+      durationMin: 30,
+      contextTag: 'messy-export-plus-correction',
+      assessmentPath: '/assess/excel-data',
+      task: 'A café chain must close one of four outlets. Analyse its real sales export in Excel or Google Sheets, recommend one, then update when new data arrives.',
+      whatYouDo: [
+        'Download the sales export (CSV) and analyse it in your own spreadsheet tool. AI and Google are allowed.',
+        'Upload your workbook (.xlsx), a figure for each outlet, your recommendation and a short note to the manager.',
+        'New data and a correction arrive. Update your workbook and upload it again.',
+        'Answer two short questions about your own analysis.',
+      ],
+      measures: [
+        'Whether you inspect the data before trusting it',
+        'Whether your recommendation and figures match what the data supports',
+        'Whether your figures come from formulas someone else can follow',
+        'Whether your workbook updates cleanly when the facts change',
+        'Whether you state what you cleaned, how sure you are, and what the data cannot tell',
+      ],
+      evidenceStreams: [
+        { name: 'Computed from your numbers', how: 'Your four figures are matched against every plausible method of computing them. That shows, by arithmetic, which data problems you handled.' },
+        { name: 'Read from your workbook', how: 'We open the .xlsx and check whether your figures are formulas or typed-in values, whether raw data is kept, and formula length.' },
+        { name: 'Writing anchors', how: 'Your note and defence answers are scored against anchors, and checked against what your numbers actually show.' },
+      ],
+      certifies: 'Trustworthy Analysis at Level 2, within the Analysis cluster of Excel & Data Analysis.',
+      doesNotCertify: 'Excel as a whole. Not advanced modelling (DCF, macros, Power Query), statistics, dashboards, charting or speed.',
+    },
+  },
+
   // ── Planned. Listed so the shape of the catalogue is visible; not clickable. ──
   { id: 'stakeholder-comms', code: 'RB-CON-02', name: 'Stakeholder Communication', category: 'Communication', archetype: 'Simulation / performance', available: false,
     blurb: 'A live scenario with a stakeholder who pushes back. Judged on framing, evidence and holding position under pressure.' },

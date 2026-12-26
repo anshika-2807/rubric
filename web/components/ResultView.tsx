@@ -6,6 +6,7 @@ import type { Attempt } from "@/lib/engine/store";
 import { credentialDescriptor } from "@/lib/engine/skills.js";
 import { PROBLEM_FRAMING_L2, SECONDARY } from "@/lib/engine/anchors.js";
 import { COMPOSITION_L2 } from "@/lib/engine/composition/anchors.js";
+import { DATA_L2 } from "@/lib/engine/data/anchors.js";
 
 function anchorText(skillId: string): Record<string, string> {
   const map: Record<string, string> = {};
@@ -13,6 +14,8 @@ function anchorText(skillId: string): Record<string, string> {
   if (skillId === "consultancy") {
     add(PROBLEM_FRAMING_L2.anchors); add(PROBLEM_FRAMING_L2.universalFails);
     SECONDARY.forEach((s: any) => add(s.anchors));
+  } else if (skillId === "excel-data") {
+    add(DATA_L2.anchors); add(DATA_L2.universalFails);
   } else {
     add(COMPOSITION_L2.anchors); add(COMPOSITION_L2.universalFails);
   }
@@ -31,6 +34,70 @@ function framing(row: Attempt) {
   return { headline: row.pass ? "Demo pass" : "Demo result", color: "var(--ink-muted)", badge: "Demo — not a verified result",
     solid: false, warn: true,
     note: "This ran in demo mode with no AI provider configured. The state machine, geometry and thresholds are real, but the language-model judgments were replaced by heuristics — so this is not recorded as a verified competency." };
+}
+
+
+const fmt = (n: unknown) => (typeof n === "number" && isFinite(n) ? Math.round(n).toLocaleString("en-IN") : "—");
+
+function DataEvidence({ report, artifacts, showEvidence }: { report: any; artifacts: any; showEvidence: boolean }) {
+  const m = report.metrics || {};
+  const outlets = Object.keys(m.correct1 || {});
+  const traps = m.traps || {};
+  const trapRows: [string, boolean | undefined][] = [
+    ["Duplicate rows removed", traps.duplicates], ["Refunds subtracted, not counted as sales", traps.refunds],
+    ["Missing weeks & mid-period opening handled", traps.missingAndOpening], ["Mixed date formats handled", traps.dateFormats],
+  ];
+  const wb = m.workbook || {};
+  return (
+    <div className="rb-stack" style={{ gap: 16 }}>
+      <div className="rb-panel">
+        <span className="rb-label">Figures, checked against every way to compute them</span>
+        <table className="rb-table" style={{ marginTop: 12 }}>
+          <thead><tr><th>Outlet</th>{showEvidence && <th>Reported</th>}{showEvidence && <th>After update</th>}<th>Data supports (per trading day)</th></tr></thead>
+          <tbody>{outlets.map((o) => (
+            <tr key={o} style={o === m.truth ? { fontWeight: 600 } : undefined}>
+              <td>{o}{o === m.truth ? " ← weakest" : ""}</td>
+              {showEvidence && <td>{fmt(m.reported1?.[o])}</td>}
+              {showEvidence && <td>{fmt(m.reported2?.[o])}</td>}
+              <td>{fmt(m.correct1?.[o])}</td>
+            </tr>))}</tbody>
+        </table>
+        <p style={{ fontSize: 13, color: "var(--ink-muted)", marginTop: 10 }}>Method the figures show: <b>{m.method1}</b>{m.method2 ? <> · after update: <b>{m.method2}</b></> : null}</p>
+      </div>
+      <div className="rb-grid-2" style={{ gap: 16 }}>
+        <div className="rb-panel">
+          <span className="rb-label">Hidden data problems</span>
+          {trapRows.map(([t, ok]) => (
+            <div key={t} className="rb-row" style={{ gap: 10, marginTop: 10, fontSize: 14 }}>
+              <span className={`rb-pill ${ok ? "rb-pill-success" : "rb-pill-line"}`}>{ok ? "✓" : "✕"}</span>{t}
+            </div>))}
+        </div>
+        <div className="rb-panel">
+          <span className="rb-label">The workbook, opened</span>
+          <p style={{ fontSize: 14, marginTop: 10 }}>{(wb.sheets || []).map((s: any) => `${s.name} (${s.rows} rows)`).join(" · ") || "—"}</p>
+          <p style={{ fontSize: 14, marginTop: 6 }}>{wb.formulas ?? 0} formulas · raw data {wb.rawKept ? "kept" : "not kept"} · {wb.megaFormulas ?? 0} mega-formulas</p>
+          {showEvidence && artifacts.round2?.fileName && <p className="rb-label" style={{ marginTop: 8, textTransform: "none" }}>{artifacts.round2.fileName}</p>}
+        </div>
+      </div>
+      {showEvidence && artifacts.round1?.memo && (
+        <div className="rb-panel">
+          <span className="rb-label">Notes to the manager</span>
+          <p style={{ fontSize: 13, color: "var(--ink-muted)", marginTop: 10 }}>First answer</p>
+          <blockquote className="rb-quote">{artifacts.round1.memo}</blockquote>
+          {artifacts.round2?.memo && <><p style={{ fontSize: 13, color: "var(--ink-muted)", marginTop: 10 }}>After the update</p>
+          <blockquote className="rb-quote">{artifacts.round2.memo}</blockquote></>}
+        </div>
+      )}
+      {showEvidence && artifacts.defence && (
+        <div className="rb-panel">
+          <span className="rb-label">Defence</span>
+          {artifacts.defence.map((d: any, i: number) => (
+            <div key={i} style={{ marginTop: 12 }}><p style={{ fontWeight: 600, fontSize: 14 }}>{d.q}</p><blockquote className="rb-quote">{d.a || "—"}</blockquote></div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function AnchorRow({ a, texts, showEvidence }: { a: any; texts: Record<string, string>; showEvidence: boolean }) {
@@ -225,7 +292,9 @@ export function ResultView({ row, owner, isOwner, showEvidence, showTranscript, 
           <span className="rb-label">The stream you can&apos;t talk your way past</span>
         </div>
         <div style={{ marginTop: 18 }}>
-          {row.skill_id === "consultancy" ? <TrustCurve report={report} artifacts={artifacts} /> : <CompositionEvidence report={report} artifacts={artifacts} />}
+          {row.skill_id === "consultancy" ? <TrustCurve report={report} artifacts={artifacts} />
+            : row.skill_id === "excel-data" ? <DataEvidence report={report} artifacts={artifacts} showEvidence={showEvidence} />
+            : <CompositionEvidence report={report} artifacts={artifacts} />}
         </div>
       </section>
 

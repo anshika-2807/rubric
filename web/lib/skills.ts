@@ -26,9 +26,13 @@ export const SKILLS: Skill[] = [
     archetype: "Artifact + defense", available: true, level: "L2", competency: "Composition under a changing brief", durationMin: 15,
     blurb: "Compose a poster from supplied elements. Then the brief changes, and you have to adapt rather than restart.",
   },
+  {
+    id: "excel-data", code: "RB-DAT-02", name: "Excel & Data Analysis", category: "Data",
+    archetype: "Output-verifiable", available: true, level: "L2", competency: "Trustworthy Analysis", durationMin: 30,
+    blurb: "A messy real dataset and a question from a manager. Clean it, answer it, defend the numbers.",
+  },
   // Planned — added one by one, each after its rubric research (see docs/system-design-v2.md).
-  { id: "excel-data", code: "RB-DAT-02", name: "Excel & Data Analysis", category: "Data", archetype: "Output-verifiable", available: false,
-    blurb: "A messy real dataset and a question from a manager. Clean it, answer it, defend the numbers." },
+
   { id: "python", code: "RB-ENG-02", name: "Python", category: "Engineering", archetype: "Output-verifiable", available: false,
     blurb: "Fix and extend working code when the requirement shifts. Judged on hidden tests and your explanation." },
   { id: "marketing-writing", code: "RB-WRT-02", name: "Marketing Writing", category: "Writing", archetype: "Artifact + defense", available: false,

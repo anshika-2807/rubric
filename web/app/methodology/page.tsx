@@ -6,6 +6,7 @@ import Link from "next/link";
 import { LEVELS, V1_ASSURANCE, availableSkills } from "@/lib/engine/skills.js";
 import { PROBLEM_FRAMING_L2, SECONDARY } from "@/lib/engine/anchors.js";
 import { COMPOSITION_L2 } from "@/lib/engine/composition/anchors.js";
+import { DATA_L2 } from "@/lib/engine/data/anchors.js";
 
 export const metadata: Metadata = {
   title: "Methodology",
@@ -106,6 +107,7 @@ export default function Methodology() {
         <div className="rb-stack" style={{ gap: 18, marginTop: 18 }}>
           <AnchorTable set={PROBLEM_FRAMING_L2 as AnchorSet} />
           <AnchorTable set={COMPOSITION_L2 as AnchorSet} />
+          <AnchorTable set={DATA_L2 as AnchorSet} />
           <div className="rb-panel" style={{ padding: "0 24px 18px" }}>
             <div style={{ padding: "18px 0 6px" }}><span className="rb-label">Secondary evidence — recorded even when the main competency doesn&apos;t pass</span></div>
             {(SECONDARY as { anchors: Item[] }[]).flatMap((s) => s.anchors).map((a) => (

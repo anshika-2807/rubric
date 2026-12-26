@@ -228,3 +228,9 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 .rb-def-row { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .rb-level-row { display: grid; grid-template-columns: 48px 130px 1fr 220px; gap: 18px; padding: 16px 0; border-top: 1px solid var(--line); align-items: baseline; font-size: 14px; }
 @media (max-width: 760px) { .rb-level-row { grid-template-columns: 48px 1fr; } .rb-level-row > :nth-child(n+3) { grid-column: 2; } }
+
+/* ── Phase 3: data tables ──────────────────────────────────────────────── */
+.rb-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.rb-table th { text-align: left; font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-muted); font-weight: 500; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
+.rb-table td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 640px) { .rb-table { font-size: 12px; } }
