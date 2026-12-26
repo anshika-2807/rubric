@@ -17,6 +17,12 @@ function makeOpenAICompatibleProvider({ name, baseUrl, defaultModels }) {
         messages: system ? [{ role: 'system', content: system }, ...messages] : messages,
       };
       if (json) body.response_format = { type: 'json_object' };
+      // gpt-oss models reason first; reasoning tokens count against max_tokens.
+      // Keep reasoning short and leave room for the actual answer.
+      if (model.startsWith('openai/gpt-oss')) {
+        body.reasoning_effort = 'low';
+        body.max_tokens = Math.max(maxTokens * 4, 2048);
+      }
 
       const res = await fetch(`${baseUrl}/chat/completions`, {
         method: 'POST',

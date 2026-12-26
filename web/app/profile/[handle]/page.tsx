@@ -86,7 +86,7 @@ function Shell({ handle, name, note, verified = [], attempts = [], isOwner = fal
               <Link key={a.id} href={`/result/${a.id}`} className="rb-row rb-between"
                 style={{ padding: "12px 0", borderTop: "1px solid var(--line)", textDecoration: "none" }}>
                 <span style={{ fontSize: 14 }}>{credentialDescriptor(a.skill_id)?.competency} · {a.level}</span>
-                <span className="rb-label">{a.grading === "model" ? (a.pass ? "Passed" : "Not yet") : "Demo"} · {a.points}/{a.max_points}</span>
+                <span className="rb-label">{a.grading === "model" ? (a.pass ? "Passed" : "Not yet") : a.grading === "degraded" ? "Provisional" : "Demo"} · {a.points}/{a.max_points}</span>
               </Link>
             ))}
           </div>

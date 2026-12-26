@@ -9,8 +9,9 @@ export default makeOpenAICompatibleProvider({
   name: 'groq',
   baseUrl: 'https://api.groq.com/openai/v1',
   defaultModels: {
-    classify: 'llama-3.1-8b-instant',      // 10 booleans per turn — smallest model
-    persona: 'llama-3.3-70b-versatile',    // client's spoken reply — latency matters
-    evaluate: 'llama-3.3-70b-versatile',   // once per session — best available here
+    // Llama 3.x moved to Groq's enterprise tier (free keys get 404), Dec 2026.
+    classify: 'openai/gpt-oss-20b',        // 10 booleans per turn — smallest model
+    persona: 'openai/gpt-oss-120b',        // client's spoken reply
+    evaluate: 'openai/gpt-oss-120b',       // once per session — best available here
   },
 });

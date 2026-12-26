@@ -9,9 +9,11 @@ export default {
   name: 'gemini',
 
   defaultModels: {
-    classify: 'gemini-2.0-flash-lite',
-    persona: 'gemini-2.0-flash',
-    evaluate: 'gemini-2.0-flash',
+    // "-latest" aliases follow Google's current release, so retirements
+    // stop breaking us (gemini-2.0-* started returning 404).
+    classify: 'gemini-flash-lite-latest',
+    persona: 'gemini-flash-latest',
+    evaluate: 'gemini-flash-latest',
   },
 
   async call({ apiKey, model, system, messages, maxTokens, json, signal }) {
@@ -20,7 +22,9 @@ export default {
         role: m.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: m.content }],
       })),
-      generationConfig: { maxOutputTokens: maxTokens },
+      // Newer Flash models "think" before answering, and thinking spends the
+      // output budget — so give headroom or the visible answer comes back empty.
+      generationConfig: { maxOutputTokens: Math.max(maxTokens * 4, 2048) },
     };
     if (system) body.systemInstruction = { parts: [{ text: system }] };
     if (json) body.generationConfig.responseMimeType = 'application/json';
