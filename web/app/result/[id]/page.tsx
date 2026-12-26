@@ -4,6 +4,7 @@
 // browser: the row is read from the store, decided server-side at the end.
 import Link from "next/link";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getStore, type Attempt } from "@/lib/engine/store";
 import { credentialDescriptor } from "@/lib/engine/skills.js";
@@ -141,6 +142,7 @@ function CompositionEvidence({ report, artifacts }: any) {
 
 async function Result({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  await connection(); // per-request data: never prerender (live DB, auth clock)
   const row = await getStore().attempts.get(id);
   if (!row || row.status !== "complete") notFound();
 

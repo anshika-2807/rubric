@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { supabaseConfigured } from "@/lib/supabase/env";
@@ -17,6 +18,7 @@ export default function ProfilePage({ params }: PageProps<"/profile/[handle]">) 
 
 async function Profile({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
+  await connection(); // per-request data: never prerender (live DB, auth clock)
   if (!supabaseConfigured) return <Shell handle={handle} name={handle} note="Demo profile · auth not configured" />;
 
   // "/profile/me" → your own profile.
