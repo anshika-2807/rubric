@@ -20,7 +20,12 @@ export function LoginForm() {
       email,
       options: { emailRedirectTo: redirectTo() },
     });
-    if (error) { setError(error.message); setStatus("error"); }
+    if (error) {
+      setError(/rate limit/i.test(error.message)
+        ? "Too many sign-in emails were sent in the last hour. Use Continue with Google, or try again in a while."
+        : error.message);
+      setStatus("error");
+    }
     else setStatus("sent");
   }
 
