@@ -38,8 +38,11 @@ export const SKILLS: Skill[] = [
     archetype: "Output-verifiable", available: true, level: "L2", competency: "Maintaining Working Code", durationMin: 35,
     blurb: "Fix and extend someone else's code when the requirement shifts. Judged on hidden tests and your explanation.",
   },
-  { id: "marketing-writing", code: "RB-WRT-02", name: "Marketing Writing", category: "Writing", archetype: "Artifact + defense", available: false,
-    blurb: "Write for a real audience and brief. Then the brief changes. Adapt the copy and defend your cuts." },
+  {
+    id: "marketing-writing", code: "RB-WRT-02", name: "Marketing Writing", category: "Writing",
+    archetype: "Artifact + defense", available: true, level: "L2", competency: "Writing to a Brief", durationMin: 30,
+    blurb: "Write launch copy for a real brief and audience. Then the price and audience change. Adapt, and rewrite live.",
+  },
 ];
 
 export const liveSkills = () => SKILLS.filter((s) => s.available);

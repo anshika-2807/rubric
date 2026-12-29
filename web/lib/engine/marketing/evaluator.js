@@ -104,7 +104,7 @@ Return ONLY JSON: {"mw3":{"score":n,"evidence":["quote"],"note":"..."},"mw4":{..
 
 function heuristic(s1, s2, live) {
   const final = all(s2).toLowerCase();
-  const specific = ['friend', 'curfew', '11', 'lost', 'gate 2', 'budget', 'sit', 'wing', 'hostel'].filter((w) => final.includes(w)).length;
+  const specific = [/\bfriends?\b/, /\bcurfew\b/, /\b11\b/, /\blost\b/, /gate 2/, /\bbudget\b/, /\bsit\b/, /\bwing\b/, /\bhostel/].filter((re) => re.test(final)).length;
   const q = all(s2).slice(0, 120);
   const rw = answerFor(live, 'M1');
   return {

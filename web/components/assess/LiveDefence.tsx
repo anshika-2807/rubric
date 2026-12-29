@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { post } from "@/lib/api-client";
 
-type Q = { id: string; prompt: string; kind: "number" | "text"; seconds: number; index: number; total: number; remaining: number };
+type Q = { id: string; prompt: string; kind: "number" | "text"; seconds: number; maxChars?: number; index: number; total: number; remaining: number };
 
 export function LiveDefence({ sessionId, total, who, onDone, filesNote = "Your files are hidden. Answer from what you know about your own work." }: { sessionId: string; total: number; who: string; onDone: () => void; filesNote?: string }) {
   const [started, setStarted] = useState(false);
@@ -98,6 +98,11 @@ export function LiveDefence({ sessionId, total, who, onDone, filesNote = "Your f
           {q.kind === "number"
             ? <input key={q.id} className="rb-field" inputMode="decimal" autoFocus value={answer} onChange={(e) => setAnswer(e.target.value)} {...guard} style={{ marginTop: 10, maxWidth: 260 }} aria-label="Your answer" />
             : <textarea key={q.id} className="rb-field" rows={4} maxLength={1200} autoFocus value={answer} onChange={(e) => setAnswer(e.target.value)} {...guard} style={{ marginTop: 10 }} aria-label="Your answer" />}
+          {q.maxChars && (
+            <p className="rb-label" style={{ marginTop: 6, textTransform: "none", color: [...answer].length > q.maxChars ? "var(--danger)" : undefined }}>
+              {[...answer].length} / {q.maxChars} characters
+            </p>
+          )}
           <button className="rb-btn rb-btn-accent" style={{ marginTop: 14 }} disabled={busy} onClick={() => send(answer)}>
             {q.index + 1 === q.total ? "Submit last answer" : "Submit and next"}
           </button>

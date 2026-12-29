@@ -8,6 +8,7 @@ import { PROBLEM_FRAMING_L2, SECONDARY } from "@/lib/engine/anchors.js";
 import { COMPOSITION_L2 } from "@/lib/engine/composition/anchors.js";
 import { DATA_L2 } from "@/lib/engine/data/anchors.js";
 import { PY_L2 } from "@/lib/engine/python/anchors.js";
+import { MW_L2 } from "@/lib/engine/marketing/anchors.js";
 
 function anchorText(skillId: string): Record<string, string> {
   const map: Record<string, string> = {};
@@ -19,6 +20,8 @@ function anchorText(skillId: string): Record<string, string> {
     add(DATA_L2.anchors); add(DATA_L2.universalFails);
   } else if (skillId === "python") {
     add(PY_L2.anchors); add(PY_L2.universalFails);
+  } else if (skillId === "marketing-writing") {
+    add(MW_L2.anchors); add(MW_L2.universalFails);
   } else {
     add(COMPOSITION_L2.anchors); add(COMPOSITION_L2.universalFails);
   }
@@ -100,6 +103,48 @@ function DataEvidence({ report, artifacts, showEvidence }: { report: any; artifa
           {artifacts.defence.map((d: any, i: number) => (
             <div key={i} style={{ marginTop: 12 }}><p style={{ fontWeight: 600, fontSize: 14 }}>{d.q}</p><blockquote className="rb-quote">{d.a || "—"}</blockquote></div>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const MW_PIECES: [string, string][] = [["caption", "Instagram caption"], ["subject", "Email subject"], ["email", "Email"], ["headline", "Headline"], ["subhead", "Subhead"]];
+
+function MarketingEvidence({ report, artifacts, showEvidence }: { report: any; artifacts: any; showEvidence: boolean }) {
+  const m = report.metrics || {};
+  const rows: [string, string][] = [
+    ["Brief checks missed (limits, code, price, place, call to action)", String(m.briefMissed ?? "—")],
+    ["Fact issues (wrong price, banned claims, old price)", String(m.factIssues ?? "—")],
+    ["Banned words used", m.dontWords?.length ? m.dontWords.join(", ") : "none"],
+    ["Wording kept from round 1", m.similarity != null ? `${Math.round(m.similarity * 100)}%` : "—"],
+    ["Live rewrite length", m.rewriteChars != null ? `${m.rewriteChars} / 100 characters` : "—"],
+  ];
+  return (
+    <div className="rb-stack" style={{ gap: 16 }}>
+      <div className="rb-panel">
+        <span className="rb-label">Checked by code, in both rounds</span>
+        <table className="rb-table" style={{ marginTop: 12 }}><tbody>
+          {rows.map(([k, v]) => <tr key={k}><td>{k}</td><td style={{ fontWeight: 600, textAlign: "right" }}>{v}</td></tr>)}
+        </tbody></table>
+      </div>
+      {showEvidence && artifacts.round2 && (
+        <div className="rb-panel">
+          <span className="rb-label">Final copy (first-year hostellers, ₹50)</span>
+          {MW_PIECES.map(([k, label]) => (
+            <div key={k} style={{ marginTop: 12 }}>
+              <span className="rb-label" style={{ textTransform: "none" }}>{label}</span>
+              <blockquote className="rb-quote" style={{ whiteSpace: "pre-wrap" }}>{artifacts.round2[k] || "—"}</blockquote>
+            </div>
+          ))}
+          {artifacts.round1 && (
+            <details style={{ marginTop: 12 }}>
+              <summary className="rb-label" style={{ cursor: "pointer" }}>Round 1 copy (final-years, ₹40)</summary>
+              {MW_PIECES.map(([k, label]) => (
+                <div key={k} style={{ marginTop: 10 }}><span className="rb-label" style={{ textTransform: "none" }}>{label}</span><blockquote className="rb-quote" style={{ whiteSpace: "pre-wrap" }}>{artifacts.round1[k] || "—"}</blockquote></div>
+              ))}
+            </details>
+          )}
         </div>
       )}
     </div>
@@ -379,6 +424,7 @@ export function ResultView({ row, owner, isOwner, showEvidence, showTranscript, 
           {row.skill_id === "consultancy" ? <TrustCurve report={report} artifacts={artifacts} />
             : row.skill_id === "excel-data" ? <DataEvidence report={report} artifacts={artifacts} showEvidence={showEvidence} />
             : row.skill_id === "python" ? <PythonEvidence report={report} artifacts={artifacts} showEvidence={showEvidence} />
+            : row.skill_id === "marketing-writing" ? <MarketingEvidence report={report} artifacts={artifacts} showEvidence={showEvidence} />
             : <CompositionEvidence report={report} artifacts={artifacts} />}
           <LivePanel report={report} artifacts={artifacts} showEvidence={showEvidence} />
         </div>

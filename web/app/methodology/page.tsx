@@ -8,6 +8,7 @@ import { PROBLEM_FRAMING_L2, SECONDARY } from "@/lib/engine/anchors.js";
 import { COMPOSITION_L2 } from "@/lib/engine/composition/anchors.js";
 import { DATA_L2 } from "@/lib/engine/data/anchors.js";
 import { PY_L2 } from "@/lib/engine/python/anchors.js";
+import { MW_L2 } from "@/lib/engine/marketing/anchors.js";
 
 export const metadata: Metadata = {
   title: "Methodology",
@@ -104,7 +105,7 @@ export default function Methodology() {
         <h2 className="rb-display" style={{ fontSize: 36 }}>Live defence: telling a person from a chatbot</h2>
         <p style={{ fontSize: 16, marginTop: 10, maxWidth: "68ch", lineHeight: 1.6 }}>
           We tested our own assessments with an AI that saw only what a student sees. It produced work good enough to pass.
-          So the work alone can&apos;t prove who did it. On Python and Excel, after the final submission, you answer four timed questions
+          So the work alone can&apos;t prove who did it. On Python, Excel and Marketing Writing, after the final submission, you answer four timed questions
           about your own work, one at a time, with no going back and pasting disabled. Python questions ask what your code returns
           for new inputs (we run it and compare) and what you would change for a new rule.
         </p>
@@ -125,6 +126,7 @@ export default function Methodology() {
           <AnchorTable set={COMPOSITION_L2 as AnchorSet} />
           <AnchorTable set={DATA_L2 as AnchorSet} />
           <AnchorTable set={PY_L2 as AnchorSet} />
+          <AnchorTable set={MW_L2 as AnchorSet} />
           <div className="rb-panel" style={{ padding: "0 24px 18px" }}>
             <div style={{ padding: "18px 0 6px" }}><span className="rb-label">Secondary evidence — recorded even when the main competency doesn&apos;t pass</span></div>
             {(SECONDARY as { anchors: Item[] }[]).flatMap((s) => s.anchors).map((a) => (

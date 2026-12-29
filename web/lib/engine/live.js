@@ -21,7 +21,7 @@ function createLive(questions) {
 
 const publicQuestion = (live) => {
   const q = live.questions[live.idx];
-  return q ? { id: q.id, prompt: q.prompt, kind: q.kind, seconds: q.seconds, index: live.idx, total: live.questions.length } : null;
+  return q ? { id: q.id, prompt: q.prompt, kind: q.kind, seconds: q.seconds, ...(q.maxChars ? { maxChars: q.maxChars } : {}), index: live.idx, total: live.questions.length } : null;
 };
 
 /** Show the next question (idempotent while one is open). */
